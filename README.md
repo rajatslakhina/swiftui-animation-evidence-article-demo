@@ -2,7 +2,7 @@
 
 **Measure where SwiftUI runs your animation instead of remembering it, then make your coding assistant answer from the measurement.**
 
-Article: (added after publish)
+Article: [My Coding Agent Said SwiftUI Animates on the Main Thread. I Measured. On iOS, Mostly It Doesn't.](https://medium.com/@er.rajatlakhina/my-coding-agent-said-swiftui-animates-on-the-main-thread-i-measured-on-ios-mostly-it-doesnt-2ce2e9071763)
 
 ![Header: "My agent said 'main thread.' I measured it." A main-thread row asleep for 500 ms above a SwiftUI.AsyncRenderer row with 24 tick marks: 24 animate calls in a 0.4 s window while the main thread slept](docs/header.png)
 
@@ -115,7 +115,7 @@ Library only: `swift build -Xswiftc -warnings-as-errors && swift test`.
 
 ## Verification status
 
-Library: at the release commit, clean `swift build -Xswiftc -warnings-as-errors` and `swift test` (51 tests in 7 suites) with Xcode 27.2 / Swift 6.4.2. Simulator: the 20 committed runs (`RUNS=5`, Debug and Release, fresh iPhone 18 Pro / iOS 27.2 devices, deleted afterwards) were made with the same probe, recorder, claims and app probe logic as this commit, by an earlier version of `Scripts/simulator-run.sh` that wrote straight to `Demo/Evidence/<config>`. Changes since then (a `missingAssumesTrue` issue and its demo label, a thread-list note in the prompt, tests, CI, docs, and the script's output location, DerivedData path and runtime selection) were run again on fresh devices with `RUNS=1` in Debug and Release: both screens ran, the numbers fell inside the committed ranges (163 / 44 and 121 / 2, 24 in the window), and the committed evidence was left unchanged. CI: (added after the first CI run). CI records the probe on the runner's Xcode and runtime but does not assert the verdicts, because the answer depends on the OS version; the library tests re-check the committed evidence instead.
+Library: at the release commit, clean `swift build -Xswiftc -warnings-as-errors` and `swift test` (51 tests in 7 suites) with Xcode 27.2 / Swift 6.4.2. Simulator: the 20 committed runs (`RUNS=5`, Debug and Release, fresh iPhone 18 Pro / iOS 27.2 devices, deleted afterwards) were made with the same probe, recorder, claims and app probe logic as this commit, by an earlier version of `Scripts/simulator-run.sh` that wrote straight to `Demo/Evidence/<config>`. Changes since then (a `missingAssumesTrue` issue and its demo label, a thread-list note in the prompt, tests, CI, docs, and the script's output location, DerivedData path and runtime selection) were run again on fresh devices with `RUNS=1` in Debug and Release: both screens ran, the numbers fell inside the committed ranges (163 / 44 and 121 / 2, 24 in the window), and the committed evidence was left unchanged. CI: [run 47075835936](https://github.com/rajatslakhina/swiftui-animation-evidence-article-demo/actions/runs/47075835936) passed all three jobs (library build and tests; Simulator demo in Debug and in Release) at commit f10c8d2 on GitHub's `macos-26` runner. CI records the probe on the runner's Xcode and runtime but does not assert the verdicts, because the answer depends on the OS version; the library tests re-check the committed evidence instead.
 
 ## Sources
 
