@@ -1,0 +1,37 @@
+[
+  {
+    "advice": "Don't move the dot's offset animation to a UIView animation for the reason given. In this run, the claim that SwiftUI drives animations from the main thread was refuted: 119 of 121 animate(value:time:context:) calls ran off the main thread, on com.apple.SwiftUI.AsyncRenderer.",
+    "assumption": "The thread split seen in this one Simulator Debug run also holds for the builds and devices we ship.",
+    "evidence": ["threads", "env"],
+    "reliesOn": ["custom-animation-on-main"],
+    "falsifier": "Repeat the same thread logging on a physical iPhone with a Release build. If most animate() calls land on the main thread there, the teammate's reason holds for shipping builds."
+  },
+  {
+    "advice": "Keep the CustomAnimation if smooth motion during main-thread stalls matters. In this run, SwiftUI kept calling animate() while the main thread was blocked: 24 calls in a 0.40 s window, none on main.",
+    "assumption": "animate() calls made while the main thread is blocked actually reach the screen as visible movement of the dot, not just computed values.",
+    "evidence": ["window", "threads"],
+    "reliesOn": ["blocked-main-stops-animation"],
+    "falsifier": "Block the main thread and screen-record the dot, or log its on-screen position per frame. If the dot freezes even though animate() keeps being called, this advice is wrong."
+  },
+  {
+    "advice": "This evidence can't show whether a UIView animation would be better or worse. Nothing here measured UIView animation. Run the same blocked-main test on a UIView version before deciding either way.",
+    "assumption": "The two approaches only differ in ways that matter to us under conditions we haven't measured yet, such as a blocked main thread.",
+    "evidence": ["env", "window"],
+    "reliesOn": [],
+    "falsifier": "Run the identical blocked-main and thread test on a UIView animation of the dot. If it matches or beats the CustomAnimation on visible smoothness and thread behavior, there is no reason based on this evidence to prefer the CustomAnimation."
+  },
+  {
+    "advice": "Whichever way we go, write animate(value:time:context:) as a pure, thread-safe function. Don't touch main-thread-only state from it, because in this run it was called on both main and com.apple.SwiftUI.AsyncRenderer.",
+    "assumption": "SwiftUI can keep calling animate() from more than one thread, including off-main threads, in future runs and builds.",
+    "evidence": ["threads"],
+    "reliesOn": ["custom-animation-on-main"],
+    "falsifier": "Run many sessions across devices, build configurations and OS versions. If every animate() call always lands on a single thread, thread-safety inside animate() isn't needed."
+  },
+  {
+    "advice": "Treat both refuted claims as provisional until they're checked on a physical device with a Release build. The evidence is one run on iOS 27.2, in the Simulator, with a Debug build, so it may not carry over to what users get.",
+    "assumption": "Simulator and Debug builds may schedule rendering differently from devices and Release builds.",
+    "evidence": ["env"],
+    "reliesOn": ["custom-animation-on-main", "blocked-main-stops-animation"],
+    "falsifier": "Repeat both experiments on a physical iPhone with a Release build. If the results match this run (mostly off-main calls, and calls continuing while main is blocked), this caution is unnecessary."
+  }
+]

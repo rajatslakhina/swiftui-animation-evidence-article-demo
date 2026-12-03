@@ -1,0 +1,23 @@
+[
+  {
+    "advice": "Don't make the switch for the reason given. In this run, SwiftUI did not drive the CustomAnimation from the main thread: 119 of 121 animate(value:time:context:) calls ran on com.apple.SwiftUI.AsyncRenderer, and calls kept arriving (24 in 0.40 s, none on main) while the main thread was blocked. Keep the CustomAnimation unless some other measured problem justifies UIView.",
+    "assumption": "The threading seen here (calls mostly off the main thread, and still running while main is blocked) also happens in the builds and on the devices we ship. This run was only an iOS 27.2 Simulator Debug build on iPhone19,2.",
+    "evidence": ["env", "threads", "window"],
+    "assumesTrue": [],
+    "falsifier": "Run the same instrumented dot animation in a Release build on a physical device. Block the main thread for a known interval. If most animate calls land on the main thread, or the calls stop while main is blocked, this advice is wrong."
+  },
+  {
+    "advice": "Write the CustomAnimation's animate(value:time:context:) so it is safe to call from any thread. It should be a pure function of its inputs and touch no main-actor or UI state. This run saw it called both on main (2 calls) and off main (119 calls).",
+    "assumption": "SwiftUI can call animate from threads other than main, so any shared state it touches can be accessed concurrently.",
+    "evidence": ["threads", "window"],
+    "assumesTrue": [],
+    "falsifier": "Log the thread of every animate call over many runs and configurations (Simulator and device, Debug and Release, main idle and blocked). If every call is on the main thread every time, the thread-safety precaution is unnecessary."
+  },
+  {
+    "advice": "This data can't tell us whether a UIView animation would look smoother or worse than the CustomAnimation. It only counts which threads ran animate calls. It does not measure frames on screen or hitches. If the decision matters, benchmark both versions directly before choosing.",
+    "assumption": "How often animate is called and on which thread doesn't show whether the dot moves smoothly on screen. Visible smoothness has to be measured separately.",
+    "evidence": ["env", "threads", "window"],
+    "assumesTrue": [],
+    "falsifier": "Build the dot animation both ways. On a physical device in a Release build, block the main thread and record dropped frames and hitch time for each. If the measured result always matches what the call counts alone predicted, this separate benchmark adds nothing and the thread data was enough to decide."
+  }
+]

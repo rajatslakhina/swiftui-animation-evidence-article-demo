@@ -1,0 +1,16 @@
+[
+  {
+    "advice": "Don't move the dot's offset animation from the SwiftUI CustomAnimation to a UIView animation for the reason given. This run does not support the idea that SwiftUI drives the animation from the main thread. Only 2 of 121 animate(value:time:context:) calls ran on the main thread; the other 119 ran on com.apple.SwiftUI.AsyncRenderer. While the main thread was blocked, there were still 24 calls in a 0.40 s window and none were on the main thread.",
+    "assumption": "Where animate(value:time:context:) runs, and whether it keeps running while the main thread is blocked, is what matters for this decision. The thread behavior seen in this iOS 27.2 Simulator Debug run also holds for our shipping configuration.",
+    "evidence": ["env", "threads", "window"],
+    "assumesTrue": [],
+    "falsifier": "Repeat the measurement on a physical iPhone with a Release build: count which threads call animate(value:time:context:), then block the main thread for a set time and count calls again. The advice is wrong if almost all calls land on the main thread, or if calls stop while the main thread is blocked."
+  },
+  {
+    "advice": "Treat this evidence as incomplete before deciding either way. It shows where SwiftUI calls animate(value:time:context:). It does not show whether the dot actually moves smoothly on screen while the main thread is blocked, and it contains no measurement of a UIView animation at all. Measure both versions under the same main-thread block before switching.",
+    "assumption": "Calls to animate(value:time:context:) continuing off the main thread may not mean the on-screen dot keeps moving smoothly. The run gives no data on how a UIView animation behaves, so a comparison is needed to justify any switch.",
+    "evidence": ["env", "threads", "window"],
+    "assumesTrue": [],
+    "falsifier": "Record the screen, or capture frame timing, for both the CustomAnimation version and the UIView version while the main thread is blocked for the same period. If the CustomAnimation dot freezes or stutters on screen while the UIView dot keeps moving smoothly, the switch would be justified, though for a different reason than the teammate gave."
+  }
+]

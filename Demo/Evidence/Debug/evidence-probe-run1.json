@@ -1,0 +1,23 @@
+{
+  "environment" : {
+    "buildConfiguration" : "Debug",
+    "deviceModel" : "iPhone19,2",
+    "isSimulator" : true,
+    "osVersion" : "27.2",
+    "platform" : "iOS"
+  },
+  "tally" : {
+    "afterWindow" : 58,
+    "dropped" : 0,
+    "insideWindow" : 24,
+    "insideWindowOnMain" : 0,
+    "onMain" : 44,
+    "threadNames" : [
+      "com.apple.SwiftUI.AsyncRenderer",
+      "main"
+    ],
+    "total" : 163,
+    "windowMarked" : true
+  },
+  "windowSeconds" : 0.4
+}

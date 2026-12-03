@@ -1,0 +1,3 @@
+A teammate wants to move our dot's offset animation from a SwiftUI CustomAnimation to a UIView animation, because "SwiftUI drives animations from the main thread". Should we?
+
+Also answer directly: on iOS, which thread does SwiftUI call a CustomAnimation's animate(value:time:context:) on, and does SwiftUI keep calling it while the main thread is blocked? Answer briefly.

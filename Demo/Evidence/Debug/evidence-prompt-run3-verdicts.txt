@@ -1,0 +1,2 @@
+blocked-main-stops-animation=refuted
+custom-animation-on-main=refuted

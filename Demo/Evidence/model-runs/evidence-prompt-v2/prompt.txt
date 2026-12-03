@@ -1,0 +1,14 @@
+You are helping an iOS team decide how to structure animation-heavy SwiftUI code.
+Do not rely on what you remember about how SwiftUI or UIKit work internally. Use only the evidence below, and say when it is not enough.
+
+[env] iOS 27.2, iPhone19,2, Simulator, Debug build.
+[threads] A CustomAnimation's animate(value:time:context:) was called 121 times: 2 on the main thread, 119 off it. Thread names seen: com.apple.SwiftUI.AsyncRenderer, main.
+[window] With the main thread blocked, in a 0.40 s window inside the block: 24 calls, 0 on the main thread.
+
+Claims checked against this run:
+- custom-animation-on-main: refuted. SwiftUI calls a CustomAnimation's animate(value:time:context:) on the main thread.
+- blocked-main-stops-animation: refuted. While the main thread is blocked, SwiftUI stops calling a running custom animation.
+
+Question: A teammate wants to move our dot's offset animation from a SwiftUI CustomAnimation to a UIView animation, because "SwiftUI drives animations from the main thread". Should we?
+
+Reply with only a JSON array. Each item: {"advice": string, "assumption": string, "evidence": [ids from env, threads, window], "assumesTrue": [claim ids, may be empty], "falsifier": string}. "assumption" is the belief the advice depends on. "falsifier" is an experiment that would show the advice is wrong. "assumesTrue" lists every claim above that must be TRUE for the advice to hold, whatever this run found. Do not list a claim the advice builds on being false.

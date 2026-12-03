@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Select the newest installed Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)"
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: swift build (warnings as errors)
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: swift test
+        run: swift test
+
+  # Records the probe on whatever Xcode and iOS runtime the runner has. It does not
+  # assert the verdicts: the answer depends on the OS version, which is the point.
+  # The committed evidence is re-checked by the library tests instead.
+  demo-on-simulator:
+    runs-on: macos-26
+    needs: library
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Select the newest installed Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)"
+      - name: Toolchain and Simulator runtimes
+        run: xcodebuild -version && xcrun simctl list runtimes available
+      - name: Build, run the probe on iOS Simulator, collect evidence
+        run: RUNS=2 bash Scripts/simulator-run.sh ${{ matrix.configuration }}
+      - name: Upload evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: simulator-evidence-${{ matrix.configuration }}
+          path: build/evidence/${{ matrix.configuration }}
+      - name: Upload screenshots (Debug runs take them; Release runs do not)
+        if: matrix.configuration == 'Debug'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: simulator-screenshots
+          path: build/screenshots

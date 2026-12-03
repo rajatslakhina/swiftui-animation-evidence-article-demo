@@ -1,0 +1,23 @@
+[
+  {
+    "advice": "Don't move the dot's offset animation to a UIView animation for the reason given. In this run, the claim that \"SwiftUI drives animations from the main thread\" was false for CustomAnimation: 119 of 121 animate(value:time:context:) calls ran off the main thread, on com.apple.SwiftUI.AsyncRenderer. Only 2 ran on main.",
+    "assumption": "The teammate's only reason for the move is the belief that SwiftUI evaluates CustomAnimation on the main thread, and a premise that is false here does not justify a rewrite.",
+    "evidence": ["threads", "env"],
+    "reliesOn": ["custom-animation-on-main"],
+    "falsifier": "Run the same animation on a physical device in a Release build and log the thread name for every animate(value:time:context:) call. If most or all calls run on the main thread there, the premise holds in production and this advice is wrong."
+  },
+  {
+    "advice": "If the real worry is the dot freezing when the main thread is busy, keeping CustomAnimation looks at least as good as switching. In a 0.40 s window while the main thread was blocked, SwiftUI still called animate 24 times, none of them on main. Do not take this as proof the dot kept moving on screen, though. The run counted calls, not rendered frames.",
+    "assumption": "animate calls that keep coming while the main thread is blocked turn into visible, smooth movement of the dot.",
+    "evidence": ["window", "threads"],
+    "reliesOn": ["blocked-main-stops-animation", "custom-animation-on-main"],
+    "falsifier": "Block the main thread for about 0.5 s during the animation and record the screen, or measure the dot's presented position per frame. If the dot stalls even though animate keeps being called, the calls don't reach the screen and this advice is wrong."
+  },
+  {
+    "advice": "Treat this run as weak evidence and decide only after a comparison. It was one Simulator run of a Debug build on iOS 27.2, and nobody measured the UIView-animation alternative. Before choosing either approach, profile both on a physical device in a Release build, with and without a blocked main thread.",
+    "assumption": "Threading and timing in a Simulator Debug build may differ from a device Release build, and without measuring UIView animation we can't say whether it is better or worse.",
+    "evidence": ["env"],
+    "reliesOn": [],
+    "falsifier": "Repeat the thread and blocked-main measurements on a physical device in a Release build and measure a UIView-animation version the same way. If both match the Simulator results and neither approach is clearly better, the caution was unnecessary and this run alone was enough to decide."
+  }
+]

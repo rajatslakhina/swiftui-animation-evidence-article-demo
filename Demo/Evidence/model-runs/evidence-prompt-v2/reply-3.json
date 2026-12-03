@@ -1,0 +1,30 @@
+[
+  {
+    "advice": "Don't move the dot's offset animation to a UIView animation for the reason given. In this run, SwiftUI called our CustomAnimation mostly off the main thread, so the claim that \"SwiftUI drives animations from the main thread\" does not hold here.",
+    "assumption": "Our app calls the CustomAnimation the way this run did. Most animate(value:time:context:) calls happen off the main thread, on com.apple.SwiftUI.AsyncRenderer.",
+    "evidence": ["env", "threads"],
+    "assumesTrue": [],
+    "falsifier": "Run a Release build on a physical iPhone and log Thread.isMainThread and the thread name inside animate(value:time:context:). The advice is wrong if all or most calls happen on the main thread."
+  },
+  {
+    "advice": "Don't switch because you expect a blocked main thread to freeze the SwiftUI animation. In this run, SwiftUI kept calling the custom animation while the main thread was blocked.",
+    "assumption": "SwiftUI keeps calling animate(value:time:context:) off the main thread while the main thread is blocked, as it did here (24 calls in 0.40 s, none on main).",
+    "evidence": ["window", "threads", "env"],
+    "assumesTrue": [],
+    "falsifier": "Block the main thread for a set time in a Release build on a device and count animate calls during the block. The advice is wrong if the calls stop or all happen on the main thread."
+  },
+  {
+    "advice": "This evidence can't tell us whether the dot actually keeps moving on screen while the main thread is blocked, or whether a UIView animation would do better or worse. It only counts calls to animate. Measure what users see before deciding either way.",
+    "assumption": "Off-main animate calls during a main-thread block lead to visible frames on screen. This run does not show that.",
+    "evidence": ["window", "env"],
+    "assumesTrue": [],
+    "falsifier": "Screen-record both versions (CustomAnimation and UIView animation) while the main thread is blocked, on a device in Release. The advice that SwiftUI is fine is wrong if the CustomAnimation dot freezes and the UIView dot keeps moving."
+  },
+  {
+    "advice": "Keep the CustomAnimation's animate code thread-safe. Don't read or change main-actor or UI state there, because it usually runs off the main thread. Don't assume it always runs off main either, since 2 of the 121 calls were on main.",
+    "assumption": "Which thread runs animate can change: mostly AsyncRenderer, sometimes main.",
+    "evidence": ["threads"],
+    "assumesTrue": [],
+    "falsifier": "Log the thread for every call across many runs, devices and build types. This precaution is unnecessary if animate always runs on one thread, either always main or never main."
+  }
+]
